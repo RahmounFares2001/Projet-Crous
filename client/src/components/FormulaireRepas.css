@@ -1,0 +1,78 @@
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* laisse un peu d'espace en haut quand on y arrive via le lien #saisie */
+  scroll-margin-top: 16px;
+}
+
+/* Un champ = libellé au-dessus + zone de saisie */
+.formulaire-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texte-secondaire);
+}
+
+.formulaire-champ input {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--texte);
+  padding: 10px 12px;
+  border: 1px solid var(--bordure-champ);
+  border-radius: 10px;
+  min-height: 44px; /* zone cliquable ≥ 44px */
+  background: #ffffff;
+}
+
+.formulaire-champ input::placeholder {
+  color: #6b7180;
+}
+
+/* Champ en erreur : bordure orange */
+.formulaire-champ input[aria-invalid='true'] {
+  border-color: var(--alerte);
+}
+
+.formulaire-erreur-champ {
+  font-size: 13px;
+  color: var(--alerte);
+}
+
+/* Case à cocher : toute la ligne est cliquable (≥ 44px de haut) */
+.formulaire-case {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--texte-secondaire);
+  cursor: pointer;
+}
+
+.formulaire-case input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--principale);
+  cursor: pointer;
+}
+
+/* Messages après envoi */
+.formulaire-message {
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.formulaire-succes {
+  color: var(--ok);
+  background: var(--ok-fond);
+}
+
+.formulaire-erreur {
+  color: var(--alerte);
+  background: var(--alerte-fond);
+}
