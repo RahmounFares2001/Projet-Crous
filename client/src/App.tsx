@@ -6,9 +6,8 @@
 //  │ Tableau de l'historique                                   │
 //  └───────────────────────────────────────────────────────────┘
 
-import { useEffect, useState } from 'react'
-import { getKpiDuJour, getPrevision, getRepas, MODE_MOCK } from './api'
-import type { KpiDuJour, PrevisionJour, RepasServi } from './types/kpi'
+import { MODE_MOCK } from './api'
+import { useDonnees } from './hooks/useDonnees'
 import CarteDuJour from './components/CarteDuJour'
 import CarteKpi from './components/CarteKpi'
 import type { CouleurKpi } from './components/CarteKpi'
@@ -19,16 +18,6 @@ import { ajouterJours, aujourdhui, formatCourt, formatLong } from './utils/dates
 import { comparerEstimeServi, formaterEcart } from './utils/estimation'
 import type { LigneHistorique } from './utils/estimation'
 import './App.css'
-
-/** On charge 10 semaines d'historique : 4 semaines affichées + 4 pour les estimer. */
-const JOURS_HISTORIQUE = 70
-
-/** Toutes les données de l'écran, chargées ensemble. */
-interface Donnees {
-  kpi: KpiDuJour
-  prevision: PrevisionJour[]
-  repas: RepasServi[]
-}
 
 /** Contenu de la carte « Repas servis hier » (ou dernier jour de service). */
 function carteDernierService(lignes: LigneHistorique[]) {
@@ -62,39 +51,8 @@ function texteJoursDansTolerance(lignes: LigneHistorique[]): string {
 }
 
 function App() {
-  const [donnees, setDonnees] = useState<Donnees | null>(null)
-  const [erreur, setErreur] = useState<string | null>(null)
-  // Changer ce numéro relance le chargement (après une saisie, ou « Réessayer »)
-  const [versionDonnees, setVersionDonnees] = useState(0)
-
-  useEffect(() => {
-    let annule = false // évite de mettre à jour un composant démonté
-
-    // Les trois appels partent en même temps (Promise.all)
-    Promise.all([
-      getKpiDuJour(),
-      getPrevision(),
-      getRepas(ajouterJours(aujourdhui(), -JOURS_HISTORIQUE), aujourdhui()),
-    ])
-      .then(([kpi, prevision, repas]) => {
-        if (annule) return
-        setDonnees({ kpi, prevision, repas })
-        setErreur(null)
-      })
-      .catch((e: unknown) => {
-        if (annule) return
-        setErreur(e instanceof Error ? e.message : 'Erreur inconnue')
-      })
-
-    return () => {
-      annule = true
-    }
-  }, [versionDonnees])
-
-  const recharger = () => setVersionDonnees((v) => v + 1)
-
-  // Pendant le tout premier chargement, on n'a encore aucune donnée
-  const chargement = donnees === null && erreur === null
+  // Chargement des données (voir hooks/useDonnees.ts)
+  const { donnees, chargement, erreur, recharger } = useDonnees()
 
   // Calculs pour les cartes KPI et le tableau
   const lignes = donnees ? comparerEstimeServi(donnees.repas, donnees.kpi.toleranceRepas) : []
