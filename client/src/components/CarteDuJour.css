@@ -1,0 +1,74 @@
+/* ----- État normal et chargement : grande carte verte ----- */
+.carte-du-jour {
+  background: var(--principale);
+  color: #ffffff;
+  border-radius: var(--rayon);
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.carte-du-jour-titre {
+  font-size: 14px;
+  font-weight: 500;
+  color: #cde7e4;
+}
+
+.carte-du-jour-chiffre {
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.carte-du-jour-fourchette {
+  font-size: 15px;
+  color: #e6f3f1;
+}
+
+.carte-du-jour-methode {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #cde7e4;
+}
+
+.carte-du-jour-chargement {
+  font-size: 20px;
+  font-weight: 600;
+  padding: 24px 0;
+}
+
+/* ----- État « pas assez de données » : carte blanche en pointillés ----- */
+.carte-du-jour-vide {
+  background: var(--carte-fond);
+  border: 2px dashed var(--bordure-champ);
+  border-radius: var(--rayon);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.carte-du-jour-vide-titre {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--texte-discret);
+}
+
+.carte-du-jour-vide-message {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.carte-du-jour-vide-texte {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texte-secondaire);
+}
+
+.carte-du-jour-vide-bouton {
+  align-self: flex-start;
+  margin-top: 6px;
+  min-height: 44px;
+}
