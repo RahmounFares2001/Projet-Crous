@@ -19,25 +19,45 @@ import { comparerEstimeServi, formaterEcart } from './utils/estimation'
 import type { LigneHistorique } from './utils/estimation'
 import './App.css'
 
+/** Ce qu'il faut afficher dans une CarteKpi. */
+interface ContenuCarte {
+  titre: string
+  valeur: string
+  sousTexte: string
+  couleur: CouleurKpi
+}
+
 /** Contenu de la carte « Repas servis hier » (ou dernier jour de service). */
-function carteDernierService(lignes: LigneHistorique[]) {
+function carteDernierService(lignes: LigneHistorique[]): ContenuCarte {
   const derniere = lignes[0]
   if (!derniere) {
-    return { titre: 'Repas servis hier', valeur: '—', sousTexte: 'Aucun repas saisi', couleur: 'neutre' as CouleurKpi }
+    return {
+      titre: 'Repas servis hier',
+      valeur: '—',
+      sousTexte: 'Aucun repas saisi',
+      couleur: 'neutre',
+    }
   }
 
   // Le lundi, « hier » était dimanche : on affiche alors la date du dernier service
   const estHier = derniere.date === ajouterJours(aujourdhui(), -1)
-  const titre = estHier ? 'Repas servis hier' : `Repas servis le ${formatCourt(derniere.date).toLowerCase()}`
+  const titre = estHier
+    ? 'Repas servis hier'
+    : `Repas servis le ${formatCourt(derniere.date).toLowerCase()}`
 
   if (derniere.ecart === null) {
-    return { titre, valeur: String(derniere.servis), sousTexte: "Pas d'estimation ce jour-là", couleur: 'neutre' as CouleurKpi }
+    return {
+      titre,
+      valeur: String(derniere.servis),
+      sousTexte: "Pas d'estimation ce jour-là",
+      couleur: 'neutre',
+    }
   }
   return {
     titre,
     valeur: String(derniere.servis),
     sousTexte: `Écart ${formaterEcart(derniere.ecart)} · ${derniere.dansTolerance ? 'dans la tolérance' : 'hors tolérance'}`,
-    couleur: (derniere.dansTolerance ? 'ok' : 'alerte') as CouleurKpi,
+    couleur: derniere.dansTolerance ? 'ok' : 'alerte',
   }
 }
 
