@@ -28,41 +28,50 @@ function attendre(ms: number): Promise<void> {
  * Fréquentation moyenne selon le jour de la semaine
  * (index 1 = lundi … 5 = vendredi). Lundi et mardi sont plus chargés.
  */
-const BASE_PAR_JOUR = [0, 292, 286, 268, 258, 252]
+const BASE_PAR_JOUR = [0, 292, 284, 268, 262, 255]
 
 /**
  * Petit nombre « pseudo-aléatoire » entre -1 et 1, toujours le même
  * pour une date donnée : les données ne changent pas à chaque rechargement.
  */
 function bruit(iso: string): number {
-  let hash = 0
+  // Hachage « FNV-1a » : mélange les caractères pour obtenir un nombre
+  // qui change beaucoup même quand la date ne change que d'un jour.
+  let hash = 2166136261
   for (const caractere of iso) {
-    hash = (hash * 31 + caractere.charCodeAt(0)) % 1000
+    hash ^= caractere.charCodeAt(0)
+    hash = Math.imul(hash, 16777619) >>> 0
   }
-  return hash / 500 - 1
+  return (hash % 2001) / 1000 - 1
 }
 
-/** Construit 6 semaines d'historique (jours de service uniquement). */
+/**
+ * Construit 10 semaines d'historique (jours de service uniquement) :
+ * 4 semaines affichées + de quoi calculer leurs estimations.
+ */
 function genererHistorique(): RepasServi[] {
   const historique: RepasServi[] = []
-  const debut = ajouterJours(aujourdhui(), -42)
+  const debut = ajouterJours(aujourdhui(), -70)
 
   for (let date = debut; date < aujourdhui(); date = ajouterJours(date, 1)) {
     if (estWeekEnd(date)) continue // la cafétéria est fermée le week-end
 
     const numeroJour = depuisIso(date).getDay()
-    let servis = BASE_PAR_JOUR[numeroJour] + Math.round(bruit(date) * 22)
+    let servis = BASE_PAR_JOUR[numeroJour] + Math.round(bruit(date) * 18)
 
-    // De temps en temps, une journée inhabituelle (examen, événement…)
-    // pour avoir quelques jours « Hors tolérance » dans le tableau.
-    const inhabituel = Math.abs(bruit(date + 'x')) > 0.85
-    if (inhabituel) servis += 60
+    // De temps en temps (≈ 15 % des jours), une journée inhabituelle
+    // pour avoir quelques jours « Hors tolérance » dans le tableau :
+    // affluence (événement sur le campus) ou jour creux (examens, grève…).
+    const tirage = bruit(date + 'x')
+    const affluence = tirage > 0.88
+    if (affluence) servis += 55
+    if (tirage < -0.92) servis -= 55
 
     historique.push({
       date,
       servis,
       pertes: Math.round(8 + Math.abs(bruit(date + 'p')) * 12),
-      rupture: inhabituel,
+      rupture: affluence, // les jours d'affluence, on a manqué de repas
     })
   }
   return historique
