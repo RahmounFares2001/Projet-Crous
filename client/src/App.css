@@ -77,14 +77,14 @@
 /* Ordinateur : carte du jour (2 parts) + 3 cartes KPI (1 part chacune) */
 .ligne-kpi {
   display: grid;
-  grid-template-columns: 1.8fr 1fr 1fr 1fr;
+  grid-template-columns: 1.75fr 1fr 1fr 1fr;
   gap: 16px;
 }
 
 /* Ordinateur : prévision (2 parts) + formulaire (1 part) */
 .ligne-milieu {
   display: grid;
-  grid-template-columns: 1.9fr 1fr;
+  grid-template-columns: 1.78fr 1fr;
   gap: 16px;
   align-items: stretch;
 }
