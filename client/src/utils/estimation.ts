@@ -55,3 +55,37 @@ export function formaterEcart(ecart: number): string {
   if (ecart < 0) return `−${Math.abs(ecart)}` // vrai signe moins typographique
   return '0'
 }
+
+/** Une ligne de comparaison « estimé vs servi » pour un jour passé. */
+export interface LigneHistorique {
+  date: string
+  estime: number | null
+  servis: number
+  /** null si on n'avait pas d'estimation pour ce jour. */
+  ecart: number | null
+  dansTolerance: boolean | null
+}
+
+/**
+ * Pour chaque jour saisi, recalcule ce qui avait été estimé
+ * (avec l'historique connu AVANT ce jour) et le compare au servi.
+ * Résultat trié du plus récent au plus ancien.
+ */
+export function comparerEstimeServi(
+  historique: RepasServi[],
+  tolerance: number,
+): LigneHistorique[] {
+  return [...historique]
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .map((r) => {
+      const estime = estimerRepas(r.date, historique)
+      const ecart = estime === null ? null : calculerEcart(r.servis, estime)
+      return {
+        date: r.date,
+        estime,
+        servis: r.servis,
+        ecart,
+        dansTolerance: ecart === null ? null : estDansTolerance(ecart, tolerance),
+      }
+    })
+}
