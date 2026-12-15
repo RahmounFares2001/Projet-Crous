@@ -105,7 +105,8 @@ button {
 
 /* ---------- Badges (pastilles de statut) ---------- */
 .badge {
-  display: inline-block;
+  /* inline (et non inline-block) : la pastille n'agrandit pas la ligne du tableau */
+  display: inline;
   font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
