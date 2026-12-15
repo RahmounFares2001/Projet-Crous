@@ -1,0 +1,71 @@
+.prevision {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0; /* évite que le graphique déborde dans la grille */
+}
+
+.prevision-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prevision-legende {
+  font-size: 12px;
+  color: var(--texte-discret);
+}
+
+.prevision-message {
+  color: var(--texte-discret);
+  padding: 40px 0;
+  text-align: center;
+}
+
+/* Conteneur des barres : elles sont alignées en bas */
+.prevision-barres {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 230px;
+}
+
+/* Une colonne = valeur + barre + nom du jour */
+.prevision-colonne {
+  position: relative; /* pour le texte caché aux yeux */
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 100%;
+}
+
+.prevision-valeur {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.prevision-barre {
+  width: 100%;
+  max-width: 72px;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--principale-claire);
+}
+
+/* Jour chargé (≥ 280 repas) : barre foncée */
+.prevision-barre-chargee {
+  background: var(--principale);
+}
+
+.prevision-jour {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texte-secondaire);
+}

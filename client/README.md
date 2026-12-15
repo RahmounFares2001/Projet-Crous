@@ -1,70 +1,137 @@
-# Getting Started with Create React App
+# Client — KPI Cafétéria CROUS (UFR ST)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Interface web qui affiche, pour la cafétéria CROUS de l'UFR ST (Campus du Pelvoux),
+le nombre de repas à préparer chaque jour, la prévision de la semaine, l'historique
+« estimé vs servi », et un formulaire pour saisir les repas réellement servis.
 
-## Available Scripts
+Technologies : **React 19 + Vite + TypeScript**, CSS simple (aucune librairie UI ni de graphiques).
 
-In the project directory, you can run:
+## Lancer le projet
 
-### `npm start`
+```powershell
+cd client
+npm install
+npm run dev
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Puis ouvrir <http://localhost:5173>. Par défaut, l'application utilise des **données d'exemple**
+(aucun serveur nécessaire) ; un badge « Données d'exemple » est alors affiché en haut à droite.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Autres commandes :
 
-### `npm test`
+| Commande          | Rôle                                                      |
+| ----------------- | --------------------------------------------------------- |
+| `npm run build`   | Vérifie les types (TypeScript) et construit dans `dist/`  |
+| `npm run preview` | Sert le dossier `dist/` pour tester la version construite |
+| `npm run lint`    | Analyse le code avec oxlint                               |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Structure des dossiers
 
-### `npm run build`
+```
+client/
+├── .env.example          # modèle de configuration (VITE_USE_MOCK)
+├── index.html            # page HTML (charge la police Inter)
+├── vite.config.ts        # config Vite + proxy /api → http://localhost:3000
+└── src/
+    ├── main.tsx          # point d'entrée React
+    ├── App.tsx / .css    # assemblage de l'écran d'accueil + mise en page responsive
+    ├── index.css         # styles globaux : couleurs, cartes, boutons, badges
+    ├── types/kpi.ts      # types du contrat d'API (KpiDuJour, PrevisionJour, RepasServi)
+    ├── api/
+    │   ├── index.ts      # choisit mock ou http selon VITE_USE_MOCK
+    │   ├── mock.ts       # fausse API avec données d'exemple en mémoire
+    │   └── http.ts       # vraie API (fetch vers le serveur NestJS)
+    ├── hooks/
+    │   └── useDonnees.ts # charge toutes les données et permet de les recharger
+    ├── utils/
+    │   ├── dates.ts      # formats de dates en français, jours de service
+    │   └── estimation.ts # moyenne des 4 derniers mêmes jours, écart, tolérance
+    └── components/       # un fichier .tsx + un .css par composant
+        ├── CarteDuJour       # grande carte verte (chargement / pas de données / normal)
+        ├── CarteKpi          # petite carte réutilisable
+        ├── PrevisionSemaine  # barres verticales en CSS
+        ├── FormulaireRepas   # saisie avec validation
+        └── TableauHistorique # estimé vs servi + statut
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Les composants n'importent **jamais** `mock.ts` ou `http.ts` directement : ils passent
+toujours par `src/api/index.ts`.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Passer des données d'exemple aux vraies données
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. Copier `.env.example` en `.env` (dans `client/`).
+2. Changer **une seule ligne** :
+   ```
+   VITE_USE_MOCK=false
+   ```
+3. Lancer le serveur NestJS sur le port 3000, puis relancer `npm run dev`
+   (Vite ne lit le fichier `.env` qu'au démarrage).
 
-### `npm run eject`
+En développement, Vite redirige toutes les requêtes `/api/...` vers `http://localhost:3000`
+(proxy configuré dans `vite.config.ts`) : pas de problème de CORS.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Pour tester l'écran « Pas encore assez de données », mettre `SIMULER_AUCUNE_DONNEE = true`
+dans `src/api/mock.ts`.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Contrat d'API
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Toutes les dates sont des chaînes `AAAA-MM-JJ`. Les noms des champs doivent être
+**exactement** ceux de `src/types/kpi.ts`.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### `GET /api/kpi/today` → `KpiDuJour`
 
-## Learn More
+```json
+{
+  "date": "2026-12-09",
+  "jour": "mercredi",
+  "repasEstimes": 268,
+  "toleranceRepas": 50,
+  "effectifPresent": null,
+  "methode": "moyenne des 4 derniers mercredis"
+}
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+- `repasEstimes` : `null` s'il n'y a pas encore assez d'historique (affiche l'état vide).
+- `effectifPresent` : `null` tant que les emplois du temps (Hyperplanning) ne sont pas branchés.
+- `methode` : texte affiché après « Méthode : ».
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### `GET /api/forecast?days=7` → `PrevisionJour[]`
 
-### Code Splitting
+```json
+[
+  { "date": "2026-12-09", "jour": "mercredi", "repasEstimes": 268 },
+  { "date": "2026-12-12", "jour": "samedi", "repasEstimes": null }
+]
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Les 7 prochains jours à partir d'aujourd'hui (inclus). Le client retire lui-même le samedi
+et le dimanche.
 
-### Analyzing the Bundle Size
+### `GET /api/meals?from=AAAA-MM-JJ&to=AAAA-MM-JJ` → `RepasServi[]`
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+`from` et `to` sont facultatifs (bornes incluses). Le client demande les 70 derniers jours.
 
-### Making a Progressive Web App
+```json
+[
+  { "date": "2026-12-08", "servis": 273, "pertes": 12, "rupture": false },
+  { "date": "2026-12-07", "servis": 302 }
+]
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+### `POST /api/meals` (corps JSON `RepasServi`) → `RepasServi`
 
-### Advanced Configuration
+```json
+{ "date": "2026-12-08", "servis": 273, "pertes": 12, "rupture": false }
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+- `pertes` et `rupture` sont facultatifs.
+- Si un repas existe déjà pour cette date, le mock le remplace (comportement conseillé pour le serveur).
+- En cas d'erreur, répondre avec un code HTTP ≥ 400 et `{ "message": "..." }` :
+  le message est affiché dans le formulaire.
 
-### Deployment
+## Calculs faits côté client
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+L'« estimé » des jours passés (tableau, carte « Repas servis hier », « Jours dans la tolérance »)
+est recalculé dans le navigateur par `src/utils/estimation.ts`, avec la même méthode que
+la carte du jour : **moyenne des 4 derniers mêmes jours de la semaine**. Un jour est
+« dans la tolérance » si `|servi − estimé| ≤ toleranceRepas`.
