@@ -63,9 +63,9 @@ function genererHistorique(): RepasServi[] {
     // pour avoir quelques jours « Hors tolérance » dans le tableau :
     // affluence (événement sur le campus) ou jour creux (examens, grève…).
     const tirage = bruit(date + 'x')
-    const affluence = tirage > 0.88
-    if (affluence) servis += 55
-    if (tirage < -0.92) servis -= 55
+    const affluence = tirage > 0.8
+    if (affluence) servis += 75
+    if (tirage < -0.88) servis -= 75
 
     historique.push({
       date,
