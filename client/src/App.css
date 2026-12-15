@@ -1,0 +1,116 @@
+/* Mise en page de l'écran d'accueil */
+
+.page {
+  padding: 28px 24px 40px;
+}
+
+/* Contenu centré, 1200px maximum */
+.contenu {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.entete-titres {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.entete-lieu {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texte-discret);
+  letter-spacing: 0.02em;
+}
+
+.entete-titre {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.entete-infos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.entete-infos .badge {
+  padding: 5px 10px;
+}
+
+.entete-date {
+  font-size: 14px;
+  color: var(--texte-secondaire);
+}
+
+/* ---------- Bandeau d'erreur de chargement ---------- */
+.bandeau-erreur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: var(--alerte);
+  background: var(--alerte-fond);
+}
+
+.bandeau-detail {
+  font-size: 13px;
+}
+
+/* ---------- Grilles ---------- */
+/* Ordinateur : carte du jour (2 parts) + 3 cartes KPI (1 part chacune) */
+.ligne-kpi {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+/* Ordinateur : prévision (2 parts) + formulaire (1 part) */
+.ligne-milieu {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* Tablette : 2 cartes par ligne, prévision et formulaire l'un sous l'autre */
+@media (max-width: 1000px) {
+  .ligne-kpi {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ligne-milieu {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Téléphone : tout en une seule colonne */
+@media (max-width: 640px) {
+  .page {
+    padding: 20px 14px 32px;
+  }
+
+  .ligne-kpi {
+    grid-template-columns: 1fr;
+  }
+
+  .entete-titre {
+    font-size: 24px;
+  }
+}
