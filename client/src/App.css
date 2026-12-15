@@ -74,6 +74,14 @@
 }
 
 /* ---------- Grilles ---------- */
+/* min-width: 0 autorise les blocs à rétrécir sous la largeur de leur contenu
+   (sinon le tableau ou le graphique font déborder la page sur téléphone) */
+.contenu > *,
+.ligne-kpi > *,
+.ligne-milieu > * {
+  min-width: 0;
+}
+
 /* Ordinateur : carte du jour (2 parts) + 3 cartes KPI (1 part chacune) */
 .ligne-kpi {
   display: grid;
