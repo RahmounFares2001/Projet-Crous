@@ -64,3 +64,18 @@ Thumbs.db
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# Python (ai-service)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.cache/
+debug_hover_*.png
+*.csv
+*.csv.old
+*.xlsx
