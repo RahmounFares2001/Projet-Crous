@@ -1,37 +1,33 @@
 /* =========================================================
-   Styles globaux de l'application
-   Les couleurs sont regroupées dans des « variables CSS » :
-   pour changer une couleur partout, on la change ici seulement.
+   Design system épuré — CROUS Campus Pelvoux
    ========================================================= */
 
 :root {
-  /* Couleurs de base */
-  --fond: #f4f5f7;
-  --texte: #14171f;
-  --texte-secondaire: #3b4150;
-  --texte-discret: #5b6170;
+  --fond: #f7f8fa;
+  --texte: #0f172a;
+  --texte-secondaire: #475569;
+  --texte-discret: #64748b;
 
-  /* Couleur principale (vert CROUS) */
   --principale: #0f5f59;
-  --principale-survol: #0a4743;
-  --principale-claire: #8cc5be;
+  --principale-survol: #0b4a45;
+  --principale-fond: #e8f3f1;
+  --principale-claire: #99cdc7;
 
-  /* Alerte (orange) et OK (vert) : texte foncé sur fond clair */
-  --alerte: #8a3b0e;
-  --alerte-fond: #fdebdd;
-  --ok: #1f6b3a;
-  --ok-fond: #e3f2e8;
+  --alerte: #9a3412;
+  --alerte-fond: #fff1e6;
+  --ok: #166534;
+  --ok-fond: #e7f6ec;
 
-  /* Cartes et bordures */
   --carte-fond: #ffffff;
-  --bordure: #e3e5ea;
-  --bordure-champ: #c9cdd5;
-  --separateur: #f0f1f4;
+  --bordure: #e6e9ef;
+  --bordure-champ: #d1d7e0;
+  --separateur: #f1f3f6;
   --rayon: 16px;
 
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--texte);
   background: var(--fond);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -44,47 +40,51 @@
 body {
   margin: 0;
   min-height: 100vh;
+  background: var(--fond);
 }
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
 
-/* Les champs de formulaire et boutons reprennent la police de la page */
 input,
+select,
+textarea,
 button {
   font: inherit;
 }
 
-/* Contour bien visible pour la navigation au clavier */
 :focus-visible {
-  outline: 3px solid var(--principale);
+  outline: 2px solid var(--principale);
   outline-offset: 2px;
 }
 
-/* ---------- Carte blanche réutilisable ---------- */
 .carte {
   background: var(--carte-fond);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
-  padding: 20px 24px;
+  padding: 26px 28px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 
 .carte-titre {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--texte);
 }
 
-/* ---------- Bouton principal ---------- */
 .bouton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 46px; /* zone cliquable ≥ 44px (accessibilité) */
-  padding: 0 18px;
-  font-size: 15px;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 20px;
+  font-size: 14px;
   font-weight: 600;
   color: #ffffff;
   background: var(--principale);
@@ -92,40 +92,36 @@ button {
   border-radius: 10px;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .bouton:hover {
   background: var(--principale-survol);
 }
 
-.bouton:disabled {
-  opacity: 0.6;
-  cursor: wait;
+.bouton-secondaire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--bordure-champ);
+  background: #ffffff;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
-/* ---------- Badges (pastilles de statut) ---------- */
-.badge {
-  /* inline (et non inline-block) : la pastille n'agrandit pas la ligne du tableau */
-  display: inline;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
+.bouton-secondaire:hover {
+  border-color: var(--principale);
+  color: var(--principale);
+  background: #fafcfb;
 }
 
-.badge-ok {
-  color: var(--ok);
-  background: var(--ok-fond);
-}
-
-.badge-alerte {
-  color: var(--alerte);
-  background: var(--alerte-fond);
-}
-
-/* ---------- Texte réservé aux lecteurs d'écran ---------- */
-/* Invisible à l'écran mais lu par les lecteurs d'écran (accessibilité) */
 .visuellement-cache {
   position: absolute;
   width: 1px;

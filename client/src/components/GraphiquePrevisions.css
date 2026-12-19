@@ -1,0 +1,179 @@
+.graphique-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.graphique-entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.graphique-sous-titre {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--texte-discret);
+}
+
+.toggle-courbe {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--bordure-champ);
+  background: #ffffff;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.toggle-courbe-actif {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #92400e;
+  font-weight: 600;
+}
+
+.point-ambre {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #d97706;
+}
+
+.graphique-zone-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.graphique-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grille-ligne {
+  stroke: #f0f2f6;
+  stroke-width: 1;
+}
+
+.axe-label {
+  fill: var(--texte-discret);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.curseur-survol {
+  stroke: rgba(15, 95, 89, 0.25);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.barre {
+  transition: opacity 0.12s ease;
+}
+
+.barre-pic {
+  fill: #0a4743;
+}
+
+.barre-normale {
+  fill: #158077;
+}
+
+.barre-faible {
+  fill: #99cdc7;
+}
+
+.barre-fermee {
+  fill: #e2e6ee;
+}
+
+.barre-survolee {
+  opacity: 0.8;
+}
+
+.courbe-effectif {
+  stroke: #d97706;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.point-effectif {
+  fill: #d97706;
+  stroke: #ffffff;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.graphique-pied {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--fond);
+  display: flex;
+  align-items: center;
+  font-size: 13.5px;
+  color: var(--texte-secondaire);
+}
+
+.info-jour-actif {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.info-jour-date {
+  font-weight: 600;
+  color: var(--principale);
+}
+
+.graphique-legendes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 13px;
+  color: var(--texte-discret);
+}
+
+.legende-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pastille {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.pastille-pic {
+  background: #0a4743;
+}
+
+.pastille-normal {
+  background: #158077;
+}
+
+.pastille-faible {
+  background: #99cdc7;
+}
+
+.graphique-vide {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--texte-discret);
+  background: var(--fond);
+  border-radius: 12px;
+}
