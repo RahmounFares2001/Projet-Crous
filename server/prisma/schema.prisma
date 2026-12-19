@@ -1,0 +1,137 @@
+// Prisma schema for CROUS meal demand prediction & cafeteria management (PostgreSQL)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum FormulaCategory {
+  BOURSIER_1_EURO
+  CLASSIQUE
+  VEGETARIEN
+  EXPRESS
+}
+
+/// Metadata for each LightGBM training/prediction execution
+model PredictionRun {
+  id           Int               @id @default(autoincrement())
+  modelName    String            @default("LightGBM") @map("model_name")
+  modelVersion String?           @map("model_version")
+  trainMinDate DateTime          @map("train_min_date") @db.Date
+  trainMaxDate DateTime          @map("train_max_date") @db.Date
+  trainRows    Int               @map("train_rows")
+  valMae       Float?            @map("val_mae")
+  valRmse      Float?            @map("val_rmse")
+  horizonDays  Int?              @map("horizon_days")
+  notes        String?
+  createdAt    DateTime          @default(now()) @map("created_at")
+
+  predictions  DailyPrediction[]
+
+  @@index([createdAt])
+  @@map("prediction_runs")
+}
+
+/// Daily meal demand predictions linked to a PredictionRun (keeps full history across months)
+model DailyPrediction {
+  id                   Int           @id @default(autoincrement())
+  runId                Int           @map("run_id")
+  targetDate           DateTime      @map("target_date") @db.Date
+  dayOfWeek            String        @map("day_of_week")
+  nbCours              Int           @default(0) @map("nb_cours")
+  effectifPronote      Int           @default(0) @map("effectif_pronote")
+  estimatedEffectif    Int           @default(0) @map("estimated_effectif")
+  predictedMeals       Int           @map("predicted_meals")
+  marginError          Int           @default(62) @map("margin_error")
+  isOpen               Boolean       @default(true) @map("is_open")
+  isHoliday            Boolean       @default(false) @map("is_holiday")
+  isUniversityVacation Boolean       @default(false) @map("is_university_vacation")
+  isWeekend            Boolean       @default(false) @map("is_weekend")
+  isRamadan            Boolean       @default(false) @map("is_ramadan")
+  isM2Internship       Boolean       @default(false) @map("is_m2_internship")
+  isM1Internship       Boolean       @default(false) @map("is_m1_internship")
+  isL2Internship       Boolean       @default(false) @map("is_l2_internship")
+  createdAt            DateTime      @default(now()) @map("created_at")
+
+  run                  PredictionRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, targetDate])
+  @@index([targetDate])
+  @@map("daily_predictions")
+}
+
+/// Actual daily meals served at the CROUS cafeteria (used for accuracy tracking & retraining)
+model DailySale {
+  id              Int      @id @default(autoincrement())
+  date            DateTime @unique @db.Date
+  dayOfWeek       String?  @map("day_of_week")
+  studentEffectif Int?     @map("student_effectif")
+  mealsServed     Int      @map("meals_served")
+  losses          Int?
+  stockout        Boolean  @default(false)
+  notes           String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([date])
+  @@map("daily_sales")
+}
+
+/// Daily aggregated PRONOTE timetable headcounts & calendar flags
+model TimetableDailySummary {
+  id                   Int      @id @default(autoincrement())
+  date                 DateTime @unique @db.Date
+  nbCours              Int      @map("nb_cours")
+  effectifPronote      Int      @map("effectif_pronote")
+  isHoliday            Boolean  @default(false) @map("is_holiday")
+  isUniversityVacation Boolean  @default(false) @map("is_university_vacation")
+  isWeekend            Boolean  @default(false) @map("is_weekend")
+  isRamadan            Boolean  @default(false) @map("is_ramadan")
+  isM2Internship       Boolean  @default(false) @map("is_m2_internship")
+  isM1Internship       Boolean  @default(false) @map("is_m1_internship")
+  isL2Internship       Boolean  @default(false) @map("is_l2_internship")
+  scrapedAt            DateTime @default(now()) @map("scraped_at")
+
+  @@index([date])
+  @@map("timetable_daily_summaries")
+}
+
+/// Cafeteria meal formulas
+model Formula {
+  id            String          @id @default(cuid())
+  name          String
+  category      FormulaCategory
+  priceCents    Int             @map("price_cents")
+  description   String?
+  active        Boolean         @default(true)
+  availableDays String[]        @map("available_days")
+  tags          String[]
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  menu          FormulaMenu?
+
+  @@index([active])
+  @@map("formulas")
+}
+
+/// Dedicated menu belonging to a specific Formula
+model FormulaMenu {
+  id         String   @id @default(cuid())
+  formulaId  String   @unique @map("formula_id")
+  entree     String
+  mainCourse String   @map("main_course")
+  sideDish   String   @map("side_dish")
+  dessert    String
+  drink      String
+  extras     String[]
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  formula    Formula  @relation(fields: [formulaId], references: [id], onDelete: Cascade)
+
+  @@map("formula_menus")
+}
