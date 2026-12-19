@@ -79,3 +79,4 @@ debug_hover_*.png
 *.csv
 *.csv.old
 *.xlsx
+*.joblib

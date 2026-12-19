@@ -86,6 +86,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 RAW_DIR = os.path.join(DATA_DIR, "brute")
 CLEAN_DIR = os.path.join(DATA_DIR, "nettoye")
+PREDS_DIR = os.path.join(DATA_DIR, "predictions")
+MODELS_DIR = os.path.join(BASE_DIR, "models")
+DEFAULT_SALES_PATH = os.path.join(BASE_DIR, "test data ", "historique_ventes_repas_1euro_training.csv")
+DEFAULT_CLEAN_PATH = os.path.join(CLEAN_DIR, f"{OUT}_nettoye.csv")
+DEFAULT_MODEL_PATH = os.path.join(MODELS_DIR, "lgbm_repas_1euro.joblib")
 
 ROOM_RE = re.compile(r"^[A-Z]{2,5}(-[A-Za-z0-9]+){2,}$")   # ex: PEL-HALLB-BX4
 TYPE_RE = re.compile(r"^[A-Z]{2,5}$")                       # CM, TD, TP...

@@ -7,3 +7,6 @@ openpyxl
 reportlab
 hijridate
 requests
+lightgbm
+scikit-learn
+joblib
