@@ -19,7 +19,8 @@ from .cleaner import load_table
 from .config import DEFAULT_CLEAN_PATH, DEFAULT_MODEL_PATH, DEFAULT_SALES_PATH, PREDS_DIR
 
 FRENCH_DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
-BASE_FEATURES = ["effectif_etudiants", "day_of_week"] + CALENDAR_COLUMNS
+TRAIN_CALENDAR_COLUMNS = [c for c in CALENDAR_COLUMNS if c not in {"is_weekend", "is_holiday"}]
+BASE_FEATURES = ["effectif_etudiants", "day_of_week"] + TRAIN_CALENDAR_COLUMNS
 SEASONAL_FEATURES = ["month", "week_of_year"]
 PREDICTION_COLUMNS = [
     "Date",
@@ -196,8 +197,14 @@ def train_model(
     clean_path: str = DEFAULT_CLEAN_PATH,
     model_path: str = DEFAULT_MODEL_PATH,
 ) -> dict:
-    """Train LightGBM on sales history, calibrate PRONOTE scaling, and persist model artifact."""
+    """Train LightGBM on sales history (excluding weekends & public holidays), calibrate PRONOTE scaling, and save."""
     sales_df = load_sales_history(sales_path)
+    total_raw_rows = len(sales_df)
+    sales_df = sales_df[(sales_df["is_weekend"] == 0) & (sales_df["is_holiday"] == 0)].reset_index(drop=True)
+    excluded_rows = total_raw_rows - len(sales_df)
+    if sales_df.empty:
+        raise ValueError("Aucune donnée d'entraînement valide après exclusion des week-ends et jours fériés.")
+
     daily_clean = aggregate_clean_daily(clean_path)
 
     distinct_months = pd.to_datetime(sales_df["Date"]).dt.to_period("M").nunique()
@@ -220,6 +227,7 @@ def train_model(
         "feature_cols": feature_cols,
         "include_seasonality": include_seasonality,
         "train_rows": int(len(sales_feat)),
+        "excluded_weekend_holiday_rows": int(excluded_rows),
         "train_min_date": str(sales_feat["Date"].min()),
         "train_max_date": str(sales_feat["Date"].max()),
         "val_metrics": val_metrics,
@@ -376,7 +384,12 @@ def predict_future(
 
         raw_preds = bundle["model"].predict(fut[bundle["feature_cols"]])
         preds = np.clip(np.round(raw_preds), 0, None).astype("int64")
-        preds = np.where(fut["Nb_Cours"].to_numpy() <= 0, 0, preds)
+        closed_mask = (
+            (fut["Nb_Cours"].to_numpy() <= 0)
+            | (fut["is_weekend"].to_numpy() == 1)
+            | (fut["is_holiday"].to_numpy() == 1)
+        )
+        preds = np.where(closed_mask, 0, preds)
 
         fut["Effectif_Estime"] = fut["effectif_etudiants"].astype("int64")
         fut["Repas_Predits"] = preds
