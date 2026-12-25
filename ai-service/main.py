@@ -29,6 +29,7 @@ from src.scraper import scrape_formation
 
 async def main():
     clean_only = "--clean-only" in sys.argv
+    fresh_scrape = "--fresh" in sys.argv
     os.makedirs(RAW_DIR, exist_ok=True)
     os.makedirs(CLEAN_DIR, exist_ok=True)
 
@@ -42,8 +43,11 @@ async def main():
     clean_xlsx_path = os.path.join(CLEAN_DIR, f"{OUT}_nettoye.xlsx")
     clean_pdf_path = os.path.join(CLEAN_DIR, f"{OUT}_nettoye.pdf")
 
-    if TEST_MODE and not clean_only and os.path.exists(raw_csv_path):
-        os.remove(raw_csv_path)
+    if (TEST_MODE or fresh_scrape) and not clean_only and os.path.exists(raw_csv_path):
+        if fresh_scrape:
+            os.replace(raw_csv_path, raw_csv_path + ".bak")
+        else:
+            os.remove(raw_csv_path)
 
     done = set()
     if os.path.exists(raw_csv_path):                         # reprise après interruption

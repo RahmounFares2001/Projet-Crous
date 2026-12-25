@@ -4,9 +4,10 @@ import argparse
 import os
 import sys
 
+import pandas as pd
 import requests
 
-from src.config import DEFAULT_CLEAN_PATH, DEFAULT_MODEL_PATH, DEFAULT_SALES_PATH
+from src.config import DATA_DIR, DEFAULT_CLEAN_PATH, DEFAULT_MODEL_PATH, DEFAULT_SALES_PATH
 from src.predictor import aggregate_clean_daily, predict_future, train_model
 
 
@@ -109,7 +110,29 @@ def parse_args():
         action="store_true",
         help="Prépare et valide les payloads localement sans appeler le serveur NestJS.",
     )
+    parser.add_argument(
+        "--pull-sales",
+        action="store_true",
+        help="Récupère les ventes réelles depuis GET /api/sales/export si disponibles.",
+    )
     return parser.parse_args()
+
+
+def _resolve_sales_path(args, base: str, hdrs: dict[str, str]) -> str:
+    if not args.pull_sales or args.dry_run:
+        return args.sales
+    try:
+        resp = requests.get(f"{base}/api/sales/export", headers=hdrs, timeout=20)
+        resp.raise_for_status()
+        rows = resp.json()
+        if isinstance(rows, list) and len(rows) >= 10:
+            live_sales_path = os.path.join(DATA_DIR, "live_sales_export.csv")
+            pd.DataFrame(rows).to_csv(live_sales_path, index=False, encoding="utf-8-sig")
+            print(f"Ventes réelles chargées depuis la BDD ({len(rows)} jours) -> {live_sales_path}")
+            return live_sales_path
+    except Exception as exc:
+        print(f"Repli sur le fichier local des ventes ({exc})")
+    return args.sales
 
 
 def main():
@@ -117,12 +140,17 @@ def main():
     if not os.path.exists(args.clean):
         print(f"Fichier PRONOTE nettoyé introuvable : {args.clean}", file=sys.stderr)
         sys.exit(1)
-    if not os.path.exists(args.sales):
-        print(f"Historique des ventes introuvable : {args.sales}", file=sys.stderr)
+
+    base = args.backend_url.rstrip("/")
+    hdrs = _headers(args.api_key or None)
+    sales_path = _resolve_sales_path(args, base, hdrs)
+
+    if not os.path.exists(sales_path):
+        print(f"Historique des ventes introuvable : {sales_path}", file=sys.stderr)
         sys.exit(1)
 
     timetable_payload = build_timetable_payload(args.clean)
-    bundle = train_model(args.sales, args.clean, args.model)
+    bundle = train_model(sales_path, args.clean, args.model)
     pred_df, meta = predict_future(
         clean_path=args.clean,
         model_path=args.model,
@@ -139,9 +167,6 @@ def main():
     if args.dry_run:
         print("Mode --dry-run : aucun envoi HTTP effectué.")
         return
-
-    base = args.backend_url.rstrip("/")
-    hdrs = _headers(args.api_key or None)
 
     r_tt = requests.post(
         f"{base}/api/timetables/import",
