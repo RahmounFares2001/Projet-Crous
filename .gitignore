@@ -8,7 +8,7 @@ build/
 dist/
 out/
 *.tsbuildinfo
-server/generated/
+server/src/generated/
 
 # Environment variables (client & server)
 .env
