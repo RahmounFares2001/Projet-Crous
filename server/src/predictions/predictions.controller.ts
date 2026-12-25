@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import { InternalApiKeyGuard } from '../common/guards/internal-api-key.guard.js';
 import {
   ImportPredictionRunDto,
   QueryPredictionsDto,
@@ -30,6 +31,7 @@ export class PredictionsController {
   }
 
   @Post('import')
+  @UseGuards(InternalApiKeyGuard)
   importRun(@Body() dto: ImportPredictionRunDto) {
     return this.predictionsService.importRun(dto);
   }
