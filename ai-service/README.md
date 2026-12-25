@@ -51,3 +51,10 @@ playwright install-deps chromium
 # Ou uniquement sur les 30 prochains jours (1 mois) :
 .venv/bin/python predict.py --days 30 --include-closed
 ```
+
+### 4. Synchroniser PRONOTE et les prédictions vers le backend NestJS
+```bash
+.venv/bin/python sync_backend.py --backend-url http://localhost:3000
+# Tester sans appeler le serveur :
+.venv/bin/python sync_backend.py --dry-run
+```
