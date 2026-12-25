@@ -4,6 +4,15 @@
   gap: 28px;
 }
 
+.bandeau-api-erreur {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--alerte-fond);
+  color: var(--alerte);
+  font-size: 14px;
+  font-weight: 500;
+}
+
 .dashboard-en-tete {
   display: flex;
   flex-wrap: wrap;

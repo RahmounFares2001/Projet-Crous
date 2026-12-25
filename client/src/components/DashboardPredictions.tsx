@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { chargerPrevisions, MODE_MOCK } from '../api/crousApi'
 import type { FiltresPrevision, PrevisionJourComplet } from '../types/crous'
 import {
   DATE_MAX_PREVISION,
@@ -39,11 +40,35 @@ function correspondContexte(d: PrevisionJourComplet, filtres: FiltresPrevision):
 
 function DashboardPredictions() {
   const [filtres, setFiltres] = useState<FiltresPrevision>(FILTRES_PAR_DEFAUT)
+  const [previsions, setPrevisions] = useState<PrevisionJourComplet[]>(
+    MODE_MOCK ? PREVISIONS_DEMO : [],
+  )
+  const [mae, setMae] = useState<number>(MAE_MODELE_DEMO)
+  const [erreurApi, setErreurApi] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (MODE_MOCK) return
+    let actif = true
+    chargerPrevisions()
+      .then((res) => {
+        if (!actif) return
+        setPrevisions(res.previsions)
+        setMae(res.mae)
+        setErreurApi(null)
+      })
+      .catch((err) => {
+        if (!actif) return
+        setErreurApi(err instanceof Error ? err.message : 'Serveur indisponible')
+      })
+    return () => {
+      actif = false
+    }
+  }, [])
 
   const donneesFiltrees = useMemo(() => {
     const q = filtres.recherche.trim().toLowerCase()
 
-    const liste = PREVISIONS_DEMO.filter((d) => {
+    const liste = previsions.filter((d) => {
       if (filtres.dateDebut && d.date < filtres.dateDebut) return false
       if (filtres.dateFin && d.date > filtres.dateFin) return false
 
@@ -75,7 +100,7 @@ function DashboardPredictions() {
       if (filtres.tri === 'effectif-desc') return b.effectifEstime - a.effectifEstime
       return a.date.localeCompare(b.date)
     })
-  }, [filtres])
+  }, [filtres, previsions])
 
   const stats = useMemo(() => {
     const ouvertsChrono = [...donneesFiltrees]
@@ -132,14 +157,19 @@ function DashboardPredictions() {
   }, [donneesFiltrees])
 
   const prochainMin = stats.prochainService
-    ? Math.max(0, stats.prochainService.repasPredits - MAE_MODELE_DEMO)
+    ? Math.max(0, stats.prochainService.repasPredits - mae)
     : 0
   const prochainMax = stats.prochainService
-    ? stats.prochainService.repasPredits + MAE_MODELE_DEMO
+    ? stats.prochainService.repasPredits + mae
     : 0
 
   return (
     <div className="dashboard-contenu">
+      {erreurApi && (
+        <div className="bandeau-api-erreur" role="alert">
+          Impossible de charger les prédictions depuis le serveur ({erreurApi}).
+        </div>
+      )}
       <div className="dashboard-en-tete">
         <div>
           <h1 className="dashboard-titre">Repas à préparer · Jours suivants</h1>
@@ -149,7 +179,7 @@ function DashboardPredictions() {
         </div>
 
         <span className="dashboard-pill-horizon">
-          Aujourd’hui ({formatCourt(DATE_MIN_PREVISION)}) → {formatCourt(DATE_MAX_PREVISION)} · ± {MAE_MODELE_DEMO} repas/j
+          Aujourd’hui ({formatCourt(DATE_MIN_PREVISION)}) → {formatCourt(DATE_MAX_PREVISION)} · ± {mae} repas/j
         </span>
       </div>
 
