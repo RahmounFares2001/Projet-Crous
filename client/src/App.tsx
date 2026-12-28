@@ -10,6 +10,7 @@ import {
 import DashboardPredictions from './components/DashboardPredictions'
 import FormulesPage from './components/FormulesPage'
 import Navbar from './components/Navbar'
+import VentesPage from './components/VentesPage'
 import { FORMULES_INITIALES } from './data/mockFormules'
 import type { FormuleRepas, PageActive } from './types/crous'
 import './App.css'
@@ -174,6 +175,8 @@ function App() {
       <main className="page-principale">
         {pageActive === 'dashboard' ? (
           <DashboardPredictions />
+        ) : pageActive === 'ventes' ? (
+          <VentesPage />
         ) : (
           <FormulesPage
             mode={pageActive}

@@ -55,6 +55,14 @@ function Navbar({
             Formules & Menus
             <span className="nav-compteur">{nbFormules}</span>
           </button>
+
+          <button
+            type="button"
+            className={`nav-bouton ${pageActive === 'ventes' ? 'nav-bouton-actif' : ''}`}
+            onClick={() => onChangerPage('ventes')}
+          >
+            Ventes réelles
+          </button>
         </nav>
 
         <button

@@ -1,5 +1,5 @@
 /** Pages disponibles dans l'interface CROUS */
-export type PageActive = 'dashboard' | 'formules' | 'nouvelle-formule'
+export type PageActive = 'dashboard' | 'formules' | 'nouvelle-formule' | 'ventes'
 
 /** Prévision journalière issue du modèle LightGBM + contexte PRONOTE/calendrier */
 export interface PrevisionJourComplet {
@@ -67,4 +67,24 @@ export interface FormuleRepas {
   joursDisponibles: string[]
   tags: string[]
   menu: MenuFormule
+}
+
+export interface VenteReelle {
+  id: number
+  date: string
+  dayOfWeek: string
+  studentEffectif: number | null
+  mealsServed: number
+  losses: number
+  stockout: boolean
+  notes: string | null
+  source: string
+}
+
+export interface NouvelleVentePayload {
+  date: string
+  mealsServed: number
+  losses?: number
+  stockout?: boolean
+  notes?: string
 }

@@ -3,7 +3,9 @@ import { MAE_MODELE_DEMO, PREVISIONS_DEMO } from '../data/mockPredictions'
 import type {
   CategorieFormule,
   FormuleRepas,
+  NouvelleVentePayload,
   PrevisionJourComplet,
+  VenteReelle,
 } from '../types/crous'
 import { aujourdhui } from '../utils/dates'
 
@@ -230,4 +232,29 @@ export async function supprimerFormuleApi(id: string): Promise<void> {
   await fetchJson(`/api/formulas/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   })
+}
+
+export async function chargerVentes(): Promise<VenteReelle[]> {
+  if (MODE_MOCK) {
+    return []
+  }
+  const liste = await fetchJson<VenteReelle[]>('/api/sales')
+  return liste.map((v) => ({
+    ...v,
+    date: v.date.slice(0, 10),
+  }))
+}
+
+export async function enregistrerVenteApi(
+  payload: NouvelleVentePayload,
+): Promise<VenteReelle> {
+  const saved = await fetchJson<VenteReelle>('/api/sales', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  return {
+    ...saved,
+    date: saved.date.slice(0, 10),
+  }
 }
