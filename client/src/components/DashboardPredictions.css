@@ -34,7 +34,15 @@
   color: var(--texte-secondaire);
 }
 
-.dashboard-pill-horizon {
+.dashboard-en-tete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-pill-horizon,
+.dashboard-pill-sync {
   padding: 7px 14px;
   border-radius: 999px;
   background: #ffffff;
@@ -43,6 +51,18 @@
   font-weight: 500;
   color: var(--texte-secondaire);
   font-variant-numeric: tabular-nums;
+}
+
+.dashboard-pill-sync.sync-en-cours {
+  background: var(--principale-fond);
+  border-color: var(--principale-claire);
+  color: var(--principale);
+}
+
+.dashboard-pill-sync.sync-erreur {
+  background: var(--alerte-fond);
+  border-color: var(--alerte);
+  color: var(--alerte);
 }
 
 /* Grille équilibrée 3 colonnes x 2 lignes : espace confortable sans surcharger une ligne */

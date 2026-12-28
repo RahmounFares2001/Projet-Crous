@@ -234,6 +234,27 @@ export async function supprimerFormuleApi(id: string): Promise<void> {
   })
 }
 
+export interface SyncStatusInfo {
+  isRunning: boolean
+  cronSchedule: string
+  lastRunAt: string | null
+  lastStatus: 'never' | 'success' | 'error'
+  lastError: string | null
+}
+
+export async function chargerStatutSync(): Promise<SyncStatusInfo> {
+  if (MODE_MOCK) {
+    return {
+      isRunning: false,
+      cronSchedule: '0 3 * * 0 (Europe/Paris)',
+      lastRunAt: null,
+      lastStatus: 'never',
+      lastError: null,
+    }
+  }
+  return fetchJson<SyncStatusInfo>('/api/sync/status')
+}
+
 export async function chargerVentes(): Promise<VenteReelle[]> {
   if (MODE_MOCK) {
     return []

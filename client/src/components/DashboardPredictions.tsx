@@ -1,5 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
-import { chargerPrevisions, MODE_MOCK, type PredictionRunInfo } from '../api/crousApi'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  chargerPrevisions,
+  chargerStatutSync,
+  MODE_MOCK,
+  type PredictionRunInfo,
+  type SyncStatusInfo,
+} from '../api/crousApi'
 import type { FiltresPrevision, PrevisionJourComplet } from '../types/crous'
 import {
   DATE_MAX_PREVISION,
@@ -47,7 +53,9 @@ function DashboardPredictions() {
   )
   const [mae, setMae] = useState<number>(MAE_MODELE_DEMO)
   const [runInfo, setRunInfo] = useState<PredictionRunInfo | null>(null)
+  const [syncStatus, setSyncStatus] = useState<SyncStatusInfo | null>(null)
   const [chargement, setChargement] = useState<boolean>(!MODE_MOCK)
+  const [actualisation, setActualisation] = useState<boolean>(false)
   const [erreurApi, setErreurApi] = useState<string | null>(null)
 
   const dateMin = useMemo(
@@ -71,15 +79,39 @@ function DashboardPredictions() {
     ),
   )
 
+  const actualiserDonnees = useCallback(async () => {
+    if (MODE_MOCK) return
+    setActualisation(true)
+    try {
+      const [res, status] = await Promise.all([
+        chargerPrevisions(),
+        chargerStatutSync().catch(() => null),
+      ])
+      setPrevisions(res.previsions)
+      setMae(res.mae)
+      setRunInfo(res.run)
+      if (status) setSyncStatus(status)
+      setErreurApi(null)
+    } catch (err) {
+      setErreurApi(err instanceof Error ? err.message : 'Serveur indisponible')
+    } finally {
+      setActualisation(false)
+    }
+  }, [])
+
   useEffect(() => {
     if (MODE_MOCK) return
     let actif = true
-    chargerPrevisions()
-      .then((res) => {
+    Promise.all([
+      chargerPrevisions(),
+      chargerStatutSync().catch(() => null),
+    ])
+      .then(([res, status]) => {
         if (!actif) return
         setPrevisions(res.previsions)
         setMae(res.mae)
         setRunInfo(res.run)
+        if (status) setSyncStatus(status)
         if (res.previsions.length > 0) {
           const min = res.previsions[0].date
           const max = res.previsions[res.previsions.length - 1].date
@@ -212,11 +244,39 @@ function DashboardPredictions() {
           </p>
         </div>
 
-        <span className="dashboard-pill-horizon">
-          {chargement
-            ? 'Chargement des prédictions…'
-            : `${formatCourt(dateMin)} → ${formatCourt(dateMax)} · ± ${mae} repas/j${runInfo ? ` · ${runInfo.modelName} (${runInfo.trainRows} j)` : ''}`}
-        </span>
+        <div className="dashboard-en-tete-actions">
+          <span className="dashboard-pill-horizon">
+            {chargement
+              ? 'Chargement des prédictions…'
+              : `${formatCourt(dateMin)} → ${formatCourt(dateMax)} · ± ${mae} repas/j${runInfo ? ` · ${runInfo.modelName} (${runInfo.trainRows} j)` : ''}`}
+          </span>
+
+          {syncStatus && (
+            <span
+              className={`dashboard-pill-sync ${syncStatus.isRunning ? 'sync-en-cours' : syncStatus.lastStatus === 'error' ? 'sync-erreur' : ''}`}
+              title={`Planification : ${syncStatus.cronSchedule}`}
+            >
+              {syncStatus.isRunning
+                ? 'Synchro IA en cours…'
+                : syncStatus.lastStatus === 'error'
+                  ? 'Erreur dernière synchro'
+                  : 'Cron hebdo · Dim. 03h00'}
+            </span>
+          )}
+
+          {!MODE_MOCK && (
+            <button
+              type="button"
+              className="bouton-secondaire"
+              onClick={() => {
+                void actualiserDonnees()
+              }}
+              disabled={actualisation || chargement}
+            >
+              {actualisation ? 'Actualisation…' : 'Actualiser'}
+            </button>
+          )}
+        </div>
       </div>
 
       <section className="kpi-grille" aria-label="Indicateurs clés de préparation">
