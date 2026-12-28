@@ -20,16 +20,26 @@ function App() {
     MODE_MOCK ? FORMULES_INITIALES : [],
   )
   const [formuleEnEdition, setFormuleEnEdition] = useState<FormuleRepas | null>(null)
+  const [chargementFormules, setChargementFormules] = useState<boolean>(!MODE_MOCK)
+  const [erreurFormules, setErreurFormules] = useState<string | null>(null)
 
   useEffect(() => {
     if (MODE_MOCK) return
     let actif = true
     chargerFormules()
       .then((liste) => {
-        if (actif) setFormules(liste)
+        if (!actif) return
+        setFormules(liste)
+        setErreurFormules(null)
       })
-      .catch(() => {
-        // Fallback silencieux si aucune formule encore en base
+      .catch((err) => {
+        if (!actif) return
+        setErreurFormules(
+          err instanceof Error ? err.message : 'Impossible de charger les formules',
+        )
+      })
+      .finally(() => {
+        if (actif) setChargementFormules(false)
       })
     return () => {
       actif = false
@@ -46,7 +56,8 @@ function App() {
     setPageActive('nouvelle-formule')
   }
 
-  async function sauvegarderFormule(formule: FormuleRepas) {
+  async function sauvegarderFormule(formule: FormuleRepas): Promise<FormuleRepas | null> {
+    setErreurFormules(null)
     if (MODE_MOCK) {
       setFormules((courantes) => {
         const existe = courantes.some((f) => f.id === formule.id)
@@ -57,24 +68,33 @@ function App() {
       })
       setFormuleEnEdition(null)
       setPageActive('formules')
-      return
+      return formule
     }
 
-    const existe = formules.some((f) => f.id === formule.id)
-    const resultat = existe
-      ? await modifierFormuleApi(formule)
-      : await creerFormuleApi(formule)
+    try {
+      const existe = formules.some((f) => f.id === formule.id)
+      const resultat = existe
+        ? await modifierFormuleApi(formule)
+        : await creerFormuleApi(formule)
 
-    setFormules((courantes) =>
-      existe
-        ? courantes.map((f) => (f.id === resultat.id ? resultat : f))
-        : [resultat, ...courantes],
-    )
-    setFormuleEnEdition(null)
-    setPageActive('formules')
+      setFormules((courantes) =>
+        existe
+          ? courantes.map((f) => (f.id === resultat.id ? resultat : f))
+          : [resultat, ...courantes],
+      )
+      setFormuleEnEdition(null)
+      setPageActive('formules')
+      return resultat
+    } catch (err) {
+      setErreurFormules(
+        err instanceof Error ? err.message : 'Erreur lors de la sauvegarde de la formule',
+      )
+      return null
+    }
   }
 
-  async function basculerStatutFormule(id: string) {
+  async function basculerStatutFormule(id: string): Promise<void> {
+    setErreurFormules(null)
     if (MODE_MOCK) {
       setFormules((courantes) =>
         courantes.map((f) => (f.id === id ? { ...f, active: !f.active } : f)),
@@ -82,13 +102,20 @@ function App() {
       return
     }
 
-    const updated = await basculerFormuleApi(id)
-    setFormules((courantes) =>
-      courantes.map((f) => (f.id === id ? updated : f)),
-    )
+    try {
+      const updated = await basculerFormuleApi(id)
+      setFormules((courantes) =>
+        courantes.map((f) => (f.id === id ? updated : f)),
+      )
+    } catch (err) {
+      setErreurFormules(
+        err instanceof Error ? err.message : 'Impossible de changer le statut',
+      )
+    }
   }
 
-  async function dupliquerFormule(formule: FormuleRepas) {
+  async function dupliquerFormule(formule: FormuleRepas): Promise<void> {
+    setErreurFormules(null)
     const copie: FormuleRepas = {
       ...formule,
       id: `formule-${Date.now()}`,
@@ -107,13 +134,27 @@ function App() {
       return
     }
 
-    const created = await creerFormuleApi(copie)
-    setFormules((courantes) => [created, ...courantes])
+    try {
+      const created = await creerFormuleApi(copie)
+      setFormules((courantes) => [created, ...courantes])
+    } catch (err) {
+      setErreurFormules(
+        err instanceof Error ? err.message : 'Impossible de dupliquer la formule',
+      )
+    }
   }
 
-  async function supprimerFormule(id: string) {
+  async function supprimerFormule(id: string): Promise<void> {
+    setErreurFormules(null)
     if (!MODE_MOCK) {
-      await supprimerFormuleApi(id)
+      try {
+        await supprimerFormuleApi(id)
+      } catch (err) {
+        setErreurFormules(
+          err instanceof Error ? err.message : 'Impossible de supprimer la formule',
+        )
+        return
+      }
     }
     setFormules((courantes) => courantes.filter((f) => f.id !== id))
   }
@@ -138,15 +179,17 @@ function App() {
             mode={pageActive}
             formules={formules}
             formuleEnEdition={formuleEnEdition}
+            chargement={chargementFormules}
+            erreurApi={erreurFormules}
+            isMock={MODE_MOCK}
+            onEffacerErreur={() => setErreurFormules(null)}
             onAllerNouvelleFormule={ouvrirNouvelleFormule}
             onModifierFormule={ouvrirEditionFormule}
             onRetourCatalogue={() => {
               setFormuleEnEdition(null)
               setPageActive('formules')
             }}
-            onSauvegarderFormule={(f) => {
-              void sauvegarderFormule(f)
-            }}
+            onSauvegarderFormule={sauvegarderFormule}
             onBasculerStatut={(id) => {
               void basculerStatutFormule(id)
             }}

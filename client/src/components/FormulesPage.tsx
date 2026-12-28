@@ -7,10 +7,14 @@ interface Props {
   mode: Extract<PageActive, 'formules' | 'nouvelle-formule'>
   formules: FormuleRepas[]
   formuleEnEdition: FormuleRepas | null
+  chargement?: boolean
+  erreurApi?: string | null
+  isMock?: boolean
+  onEffacerErreur?: () => void
   onAllerNouvelleFormule: () => void
   onModifierFormule: (formule: FormuleRepas) => void
   onRetourCatalogue: () => void
-  onSauvegarderFormule: (formule: FormuleRepas) => void
+  onSauvegarderFormule: (formule: FormuleRepas) => Promise<FormuleRepas | null>
   onBasculerStatut: (id: string) => void
   onDupliquerFormule: (formule: FormuleRepas) => void
   onSupprimerFormule: (id: string) => void
@@ -68,6 +72,10 @@ function FormulesPage({
   mode,
   formules,
   formuleEnEdition,
+  chargement = false,
+  erreurApi = null,
+  isMock = false,
+  onEffacerErreur,
   onAllerNouvelleFormule,
   onModifierFormule,
   onRetourCatalogue,
@@ -82,6 +90,7 @@ function FormulesPage({
     () => formules[0]?.id ?? '',
   )
   const [noticeUi, setNoticeUi] = useState<string | null>(null)
+  const [enCoursEnvoi, setEnCoursEnvoi] = useState(false)
 
   const [brouillon, setBrouillon] = useState<FormuleRepas>(() =>
     creerBrouillonInitial(formuleEnEdition),
@@ -156,8 +165,9 @@ function FormulesPage({
     })
   }
 
-  function soumettreFormule(e: FormEvent) {
+  async function soumettreFormule(e: FormEvent) {
     e.preventDefault()
+    if (enCoursEnvoi) return
     if (!brouillon.nom.trim()) {
       setErreurForm('Indiquez un nom pour la formule.')
       return
@@ -173,7 +183,7 @@ function FormulesPage({
       prix: brouillon.prix.trim() || '1,00 €',
       description:
         brouillon.description.trim() ||
-        'Formule ajoutée via l’interface de démonstration.',
+        'Formule CROUS avec menu dédié.',
       menu: {
         entree: brouillon.menu.entree.trim() || 'Entrée du jour',
         platPrincipal: brouillon.menu.platPrincipal.trim(),
@@ -185,12 +195,20 @@ function FormulesPage({
       },
     }
 
-    onSauvegarderFormule(formuleFinalisee)
-    setIdSelectionnee(formuleFinalisee.id)
+    setEnCoursEnvoi(true)
+    setErreurForm(null)
+    const saved = await onSauvegarderFormule(formuleFinalisee)
+    setEnCoursEnvoi(false)
+    if (!saved) {
+      setErreurForm('Échec de l’enregistrement côté serveur.')
+      return
+    }
+
+    setIdSelectionnee(saved.id)
     setNoticeUi(
       formuleEnEdition
-        ? `Formule « ${formuleFinalisee.nom} » mise à jour (aperçu UI).`
-        : `Formule « ${formuleFinalisee.nom} » ajoutée à l'aperçu UI.`,
+        ? `Formule « ${saved.nom} » mise à jour${isMock ? ' (aperçu UI)' : ''}.`
+        : `Formule « ${saved.nom} » ajoutée${isMock ? ' à l’aperçu UI' : ' en base'}.`,
     )
   }
 
@@ -213,7 +231,7 @@ function FormulesPage({
                 : 'Nouvelle formule'}
             </h1>
             <p className="page-sous-titre">
-              Définissez la formule puis composez son menu dédié (aperçu UI uniquement).
+              Définissez la formule puis composez son menu dédié.
             </p>
           </div>
         </div>
@@ -455,8 +473,12 @@ function FormulesPage({
             >
               Annuler
             </button>
-            <button type="submit" className="bouton">
-              {formuleEnEdition ? 'Enregistrer les modifications' : 'Ajouter la formule'}
+            <button type="submit" className="bouton" disabled={enCoursEnvoi}>
+              {enCoursEnvoi
+                ? 'Enregistrement…'
+                : formuleEnEdition
+                  ? 'Enregistrer les modifications'
+                  : 'Ajouter la formule'}
             </button>
           </div>
         </form>
@@ -482,6 +504,26 @@ function FormulesPage({
           + Ajouter une formule
         </button>
       </div>
+
+      {erreurApi && (
+        <div className="notice-ui" role="alert">
+          <span>Erreur serveur : {erreurApi}</span>
+          {onEffacerErreur && (
+            <button
+              type="button"
+              className="notice-fermer"
+              onClick={onEffacerErreur}
+              aria-label="Fermer"
+            >
+              ×
+            </button>
+          )}
+        </div>
+      )}
+
+      {chargement && (
+        <p className="page-sous-titre">Chargement des formules depuis le serveur…</p>
+      )}
 
       {noticeUi && (
         <div className="notice-ui" role="status">
