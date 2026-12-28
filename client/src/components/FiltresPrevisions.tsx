@@ -6,12 +6,13 @@ import type {
   ModeOuverture,
   TriPrevision,
 } from '../types/crous'
-import { DATE_MAX_PREVISION, DATE_MIN_PREVISION } from '../data/mockPredictions'
 import { ajouterJours } from '../utils/dates'
 import './FiltresPrevisions.css'
 
 interface Props {
   filtres: FiltresPrevision
+  dateMin: string
+  dateMax: string
   nbResultats: number
   onChangerFiltres: (maj: FiltresPrevision) => void
   onReinitialiser: () => void
@@ -22,7 +23,7 @@ const HORIZONS: { id: HorizonRapide; label: string; jours?: number }[] = [
   { id: '14', label: '14 jours', jours: 14 },
   { id: '30', label: '30 jours', jours: 30 },
   { id: '60', label: '60 jours', jours: 60 },
-  { id: 'tout', label: '6 mois' },
+  { id: 'tout', label: 'Tout' },
 ]
 
 const JOURS_SEMAINE: { index: number; label: string }[] = [
@@ -55,6 +56,8 @@ function obtenirVueRapide(f: FiltresPrevision): VueRapide {
 
 function FiltresPrevisions({
   filtres,
+  dateMin,
+  dateMax,
   nbResultats,
   onChangerFiltres,
   onReinitialiser,
@@ -66,17 +69,17 @@ function FiltresPrevisions({
       onChangerFiltres({
         ...filtres,
         horizon: 'tout',
-        dateDebut: DATE_MIN_PREVISION,
-        dateFin: DATE_MAX_PREVISION,
+        dateDebut: dateMin,
+        dateFin: dateMax,
       })
       return
     }
-    const fin = ajouterJours(DATE_MIN_PREVISION, (h.jours ?? 30) - 1)
+    const fin = ajouterJours(dateMin, (h.jours ?? 30) - 1)
     onChangerFiltres({
       ...filtres,
       horizon: h.id,
-      dateDebut: DATE_MIN_PREVISION,
-      dateFin: fin > DATE_MAX_PREVISION ? DATE_MAX_PREVISION : fin,
+      dateDebut: dateMin,
+      dateFin: fin > dateMax ? dateMax : fin,
     })
   }
 
@@ -180,8 +183,8 @@ function FiltresPrevisions({
             <input
               type="date"
               value={filtres.dateDebut}
-              min={DATE_MIN_PREVISION}
-              max={filtres.dateFin || DATE_MAX_PREVISION}
+              min={dateMin}
+              max={filtres.dateFin || dateMax}
               onChange={(e) =>
                 onChangerFiltres({
                   ...filtres,
@@ -197,8 +200,8 @@ function FiltresPrevisions({
             <input
               type="date"
               value={filtres.dateFin}
-              min={filtres.dateDebut || DATE_MIN_PREVISION}
-              max={DATE_MAX_PREVISION}
+              min={filtres.dateDebut || dateMin}
+              max={dateMax}
               onChange={(e) =>
                 onChangerFiltres({
                   ...filtres,

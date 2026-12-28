@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { chargerPrevisions, MODE_MOCK } from '../api/crousApi'
+import { chargerPrevisions, MODE_MOCK, type PredictionRunInfo } from '../api/crousApi'
 import type { FiltresPrevision, PrevisionJourComplet } from '../types/crous'
 import {
   DATE_MAX_PREVISION,
@@ -7,21 +7,24 @@ import {
   MAE_MODELE_DEMO,
   PREVISIONS_DEMO,
 } from '../data/mockPredictions'
-import { ajouterJours, depuisIso, formatCourt } from '../utils/dates'
+import { ajouterJours, aujourdhui, depuisIso, formatCourt } from '../utils/dates'
 import FiltresPrevisions from './FiltresPrevisions'
 import GraphiquePrevisions from './GraphiquePrevisions'
 import TableauPrevisions from './TableauPrevisions'
 import './DashboardPredictions.css'
 
-const FILTRES_PAR_DEFAUT: FiltresPrevision = {
-  horizon: '30',
-  dateDebut: DATE_MIN_PREVISION,
-  dateFin: ajouterJours(DATE_MIN_PREVISION, 29),
-  joursSemaine: [],
-  ouverture: 'tous',
-  contextes: [],
-  recherche: '',
-  tri: 'date-asc',
+function creerFiltresParDefaut(dateMin: string, dateMax: string): FiltresPrevision {
+  const fin30 = ajouterJours(dateMin, 29)
+  return {
+    horizon: '30',
+    dateDebut: dateMin,
+    dateFin: fin30 > dateMax ? dateMax : fin30,
+    joursSemaine: [],
+    ouverture: 'tous',
+    contextes: [],
+    recherche: '',
+    tri: 'date-asc',
+  }
 }
 
 function correspondContexte(d: PrevisionJourComplet, filtres: FiltresPrevision): boolean {
@@ -39,12 +42,34 @@ function correspondContexte(d: PrevisionJourComplet, filtres: FiltresPrevision):
 }
 
 function DashboardPredictions() {
-  const [filtres, setFiltres] = useState<FiltresPrevision>(FILTRES_PAR_DEFAUT)
   const [previsions, setPrevisions] = useState<PrevisionJourComplet[]>(
     MODE_MOCK ? PREVISIONS_DEMO : [],
   )
   const [mae, setMae] = useState<number>(MAE_MODELE_DEMO)
+  const [runInfo, setRunInfo] = useState<PredictionRunInfo | null>(null)
+  const [chargement, setChargement] = useState<boolean>(!MODE_MOCK)
   const [erreurApi, setErreurApi] = useState<string | null>(null)
+
+  const dateMin = useMemo(
+    () => (previsions.length > 0 ? previsions[0].date : MODE_MOCK ? DATE_MIN_PREVISION : aujourdhui()),
+    [previsions],
+  )
+  const dateMax = useMemo(
+    () =>
+      previsions.length > 0
+        ? previsions[previsions.length - 1].date
+        : MODE_MOCK
+          ? DATE_MAX_PREVISION
+          : ajouterJours(aujourdhui(), 29),
+    [previsions],
+  )
+
+  const [filtres, setFiltres] = useState<FiltresPrevision>(() =>
+    creerFiltresParDefaut(
+      MODE_MOCK ? DATE_MIN_PREVISION : aujourdhui(),
+      MODE_MOCK ? DATE_MAX_PREVISION : ajouterJours(aujourdhui(), 29),
+    ),
+  )
 
   useEffect(() => {
     if (MODE_MOCK) return
@@ -54,11 +79,20 @@ function DashboardPredictions() {
         if (!actif) return
         setPrevisions(res.previsions)
         setMae(res.mae)
+        setRunInfo(res.run)
+        if (res.previsions.length > 0) {
+          const min = res.previsions[0].date
+          const max = res.previsions[res.previsions.length - 1].date
+          setFiltres(creerFiltresParDefaut(min, max))
+        }
         setErreurApi(null)
       })
       .catch((err) => {
         if (!actif) return
         setErreurApi(err instanceof Error ? err.message : 'Serveur indisponible')
+      })
+      .finally(() => {
+        if (actif) setChargement(false)
       })
     return () => {
       actif = false
@@ -179,7 +213,9 @@ function DashboardPredictions() {
         </div>
 
         <span className="dashboard-pill-horizon">
-          Aujourd’hui ({formatCourt(DATE_MIN_PREVISION)}) → {formatCourt(DATE_MAX_PREVISION)} · ± {mae} repas/j
+          {chargement
+            ? 'Chargement des prédictions…'
+            : `${formatCourt(dateMin)} → ${formatCourt(dateMax)} · ± ${mae} repas/j${runInfo ? ` · ${runInfo.modelName} (${runInfo.trainRows} j)` : ''}`}
         </span>
       </div>
 
@@ -255,16 +291,18 @@ function DashboardPredictions() {
 
       <FiltresPrevisions
         filtres={filtres}
+        dateMin={dateMin}
+        dateMax={dateMax}
         nbResultats={donneesFiltrees.length}
         onChangerFiltres={setFiltres}
-        onReinitialiser={() => setFiltres(FILTRES_PAR_DEFAUT)}
+        onReinitialiser={() => setFiltres(creerFiltresParDefaut(dateMin, dateMax))}
       />
 
       <GraphiquePrevisions donnees={donneesFiltrees} />
 
       <TableauPrevisions
         donnees={donneesFiltrees}
-        onReinitialiserFiltres={() => setFiltres(FILTRES_PAR_DEFAUT)}
+        onReinitialiserFiltres={() => setFiltres(creerFiltresParDefaut(dateMin, dateMax))}
       />
     </div>
   )

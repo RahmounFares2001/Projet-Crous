@@ -33,11 +33,20 @@ interface ApiDailyPrediction {
   isL2Internship: boolean
 }
 
+export interface PredictionRunInfo {
+  id: number
+  modelName: string
+  modelVersion: string
+  trainMinDate: string
+  trainMaxDate: string
+  trainRows: number
+  valMae: number | null
+  valRmse: number | null
+  horizonDays: number
+}
+
 interface ApiPredictionsResponse {
-  run: {
-    id: number
-    valMae: number | null
-  } | null
+  run: PredictionRunInfo | null
   predictions: ApiDailyPrediction[]
 }
 
@@ -146,9 +155,10 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
 export async function chargerPrevisions(): Promise<{
   previsions: PrevisionJourComplet[]
   mae: number
+  run: PredictionRunInfo | null
 }> {
   if (MODE_MOCK) {
-    return { previsions: PREVISIONS_DEMO, mae: MAE_MODELE_DEMO }
+    return { previsions: PREVISIONS_DEMO, mae: MAE_MODELE_DEMO, run: null }
   }
 
   const data = await fetchJson<ApiPredictionsResponse>(
@@ -174,7 +184,7 @@ export async function chargerPrevisions(): Promise<{
     data.run?.valMae !== null && data.run?.valMae !== undefined
       ? Math.round(data.run.valMae)
       : MAE_MODELE_DEMO
-  return { previsions, mae }
+  return { previsions, mae, run: data.run }
 }
 
 export async function chargerFormules(): Promise<FormuleRepas[]> {
