@@ -1,0 +1,10 @@
+.git
+**/node_modules
+ai-service/.venv
+ai-service/data/brute/*.bak
+ai-service/debug_hover_*.png
+server/dist
+server/src/generated
+client/dist
+**/.env
+**/*.log

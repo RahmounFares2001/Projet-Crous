@@ -1,5 +1,6 @@
 import { ConflictException } from '@nestjs/common';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PrismaService } from '../prisma/prisma.service.js';
 import { SyncService } from './sync.service.js';
 
 class TestableSyncService extends SyncService {
@@ -15,8 +16,16 @@ class TestableSyncService extends SyncService {
 }
 
 describe('SyncService', () => {
+  let prismaMock: { predictionRun: { count: ReturnType<typeof vi.fn> } };
+
+  beforeEach(() => {
+    prismaMock = {
+      predictionRun: { count: vi.fn().mockResolvedValue(1) },
+    };
+  });
+
   it('runs fresh scrape then sync_backend with --pull-sales', async () => {
-    const svc = new TestableSyncService();
+    const svc = new TestableSyncService(prismaMock as unknown as PrismaService);
     const status = await svc.triggerManualRun();
 
     expect(status.lastStatus).toBe('success');
@@ -36,7 +45,7 @@ describe('SyncService', () => {
   });
 
   it('prevents concurrent pipeline executions', async () => {
-    const svc = new TestableSyncService();
+    const svc = new TestableSyncService(prismaMock as unknown as PrismaService);
     let release!: () => void;
     svc.executeSpy.mockImplementationOnce(
       () =>

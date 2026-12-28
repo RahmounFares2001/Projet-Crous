@@ -18,7 +18,8 @@ services:
 
   server:
     build:
-      context: ./server
+      context: .
+      dockerfile: server/Dockerfile
     restart: unless-stopped
     depends_on:
       postgres:
@@ -28,6 +29,12 @@ services:
       PORT: 3000
       CORS_ORIGIN: http://localhost:5173
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
+      AI_SERVICE_DIR: /app/ai-service
+      AI_PYTHON_BIN: /opt/ai-venv/bin/python
+      SYNC_BACKEND_URL: http://localhost:3000
+    volumes:
+      - ai_data:/app/ai-service/data
+      - ai_models:/app/ai-service/models
     ports:
       - "3000:3000"
 
@@ -44,3 +51,5 @@ services:
 
 volumes:
   pgdata:
+  ai_data:
+  ai_models:

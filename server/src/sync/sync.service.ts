@@ -1,7 +1,13 @@
-import { ConflictException, Injectable, Logger } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  Logger,
+  OnApplicationBootstrap,
+} from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 export interface SyncStatus {
   isRunning: boolean;
@@ -12,12 +18,34 @@ export interface SyncStatus {
 }
 
 @Injectable()
-export class SyncService {
+export class SyncService implements OnApplicationBootstrap {
   private readonly logger = new Logger(SyncService.name);
   private running = false;
   private lastRunAt: string | null = null;
   private lastStatus: 'never' | 'success' | 'error' = 'never';
   private lastError: string | null = null;
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    if (process.env.DISABLE_AUTO_SYNC === 'true') return;
+    try {
+      const count = await this.prisma.predictionRun.count();
+      if (count === 0) {
+        this.logger.log(
+          'Base sans prédictions : synchronisation initiale automatique en arrière-plan...',
+        );
+        setTimeout(() => {
+          void this.runSyncOnly().catch((err) => {
+            const msg = err instanceof Error ? err.message : String(err);
+            this.logger.warn(`Sync initiale ignorée/échouée : ${msg}`);
+          });
+        }, 1500);
+      }
+    } catch {
+      // Ignore if DB not connected during unit tests
+    }
+  }
 
   getStatus(): SyncStatus {
     return {
@@ -55,6 +83,17 @@ export class SyncService {
     return this.getStatus();
   }
 
+  private getPaths() {
+    const aiDir =
+      process.env.AI_SERVICE_DIR ?? path.resolve(process.cwd(), '../ai-service');
+    const pythonBin =
+      process.env.AI_PYTHON_BIN ?? path.join(aiDir, '.venv/bin/python');
+    const backendUrl =
+      process.env.SYNC_BACKEND_URL ??
+      `http://localhost:${process.env.PORT ?? 3000}`;
+    return { aiDir, pythonBin, backendUrl };
+  }
+
   protected executePython(
     aiDir: string,
     pythonBin: string,
@@ -90,18 +129,36 @@ export class SyncService {
     });
   }
 
+  async runSyncOnly(): Promise<void> {
+    if (this.running) return;
+    this.running = true;
+    this.lastError = null;
+    this.lastRunAt = new Date().toISOString();
+    const { aiDir, pythonBin, backendUrl } = this.getPaths();
+
+    try {
+      await this.executePython(aiDir, pythonBin, [
+        'sync_backend.py',
+        '--backend-url',
+        backendUrl,
+        '--pull-sales',
+      ]);
+      this.lastStatus = 'success';
+      this.logger.log('Synchronisation initiale terminée avec succès.');
+    } catch (err) {
+      this.lastStatus = 'error';
+      this.lastError = err instanceof Error ? err.message : String(err);
+      throw err;
+    } finally {
+      this.running = false;
+    }
+  }
+
   async runPipeline(): Promise<void> {
     this.running = true;
     this.lastError = null;
     this.lastRunAt = new Date().toISOString();
-
-    const aiDir =
-      process.env.AI_SERVICE_DIR ?? path.resolve(process.cwd(), '../ai-service');
-    const pythonBin =
-      process.env.AI_PYTHON_BIN ?? path.join(aiDir, '.venv/bin/python');
-    const backendUrl =
-      process.env.SYNC_BACKEND_URL ??
-      `http://localhost:${process.env.PORT ?? 3000}`;
+    const { aiDir, pythonBin, backendUrl } = this.getPaths();
 
     try {
       this.logger.log('1/2 Scraping PRONOTE complet (--fresh) + nettoyage...');

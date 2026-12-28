@@ -1,15 +1,29 @@
-FROM node:22-alpine
+FROM node:22-bookworm-slim
 
-WORKDIR /app
+ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apk add --no-cache openssl
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-venv python3-pip openssl libgomp1 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY package*.json ./
+# Python + Playwright + LightGBM environment for ai-service
+WORKDIR /app/ai-service
+COPY ai-service/requirements.txt ./requirements.txt
+RUN python3 -m venv /opt/ai-venv \
+    && /opt/ai-venv/bin/pip install --no-cache-dir -r requirements.txt \
+    && /opt/ai-venv/bin/playwright install chromium \
+    && /opt/ai-venv/bin/playwright install-deps chromium
+
+COPY ai-service ./
+
+# NestJS + Prisma backend
+WORKDIR /app/server
+COPY server/package*.json ./
 RUN npm ci
 
-COPY prisma ./prisma
-COPY prisma7.config.ts tsconfig*.json nest-cli.json ./
-COPY src ./src
+COPY server/prisma ./prisma
+COPY server/prisma7.config.ts server/tsconfig*.json server/nest-cli.json ./
+COPY server/src ./src
 
 RUN npx prisma generate --config prisma7.config.ts && npm run build
 
