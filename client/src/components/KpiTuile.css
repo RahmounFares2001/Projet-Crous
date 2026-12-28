@@ -1,0 +1,128 @@
+.tuile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 22px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--rayon);
+  animation: tuile-entree 0.35s ease both;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.tuile:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+
+.tuile-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tuile-entete-gauche {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tuile-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.tuile-valeur {
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tuile-icone {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+}
+
+/* Semantic icon tinting matching Asil Dashboard */
+.tuile-hero .tuile-icone {
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+}
+
+.tuile-info .tuile-icone {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.tuile-ok .tuile-icone {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.tuile-alerte .tuile-icone {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.tuile-pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 22px;
+}
+
+.tuile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.tuile-sous {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tuile-spark {
+  flex-shrink: 0;
+  color: var(--accent-bright);
+  opacity: 0.85;
+}
+
+@keyframes tuile-entree {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tuile {
+    animation: none;
+    transition: none;
+  }
+}

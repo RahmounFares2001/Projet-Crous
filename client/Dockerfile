@@ -15,6 +15,8 @@ RUN npm run build
 FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY 99-print-url.sh /docker-entrypoint.d/99-print-url.sh
+RUN chmod +x /docker-entrypoint.d/99-print-url.sh
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 80

@@ -1,0 +1,157 @@
+.ecran-cuisine {
+  min-height: calc(100vh - 150px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+
+.ecran-cuisine-plein {
+  min-height: 100vh;
+  padding: 40px 48px;
+  background: var(--bg-app);
+}
+
+.ecran-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ecran-titre {
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.ecran-sous {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.ecran-etat {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+/* 7 cartes propres sur un seul écran : 4 + 3 équilibré sur desktop */
+.ecran-grille {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ecran-carte {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 26px 24px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ecran-carte:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.ecran-carte-prochain {
+  grid-column: span 2;
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.18) 0%, var(--bg-card) 62%);
+  border-color: var(--accent-border);
+}
+
+.ecran-carte-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ecran-jour {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ecran-carte-prochain .ecran-jour {
+  color: var(--accent-bright);
+}
+
+.ecran-date {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ecran-chiffre {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ecran-chiffre strong {
+  font-size: clamp(38px, 4.2vw, 54px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ecran-carte-prochain .ecran-chiffre strong {
+  font-size: clamp(46px, 5.2vw, 66px);
+  color: #ffffff;
+}
+
+.ecran-chiffre span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.ecran-effectif {
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+  font-size: 13px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ecran-effectif strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .ecran-grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ecran-carte-prochain {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .ecran-grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ecran-carte-prochain {
+    grid-column: span 1;
+  }
+}

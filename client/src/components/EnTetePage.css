@@ -1,0 +1,35 @@
+.entete-page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.entete-page-titre {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.entete-page-sous {
+  margin-top: 4px;
+  max-width: 64ch;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.entete-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .entete-page-titre {
+    font-size: 22px;
+  }
+}

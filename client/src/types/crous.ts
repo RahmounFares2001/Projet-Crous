@@ -84,6 +84,7 @@ export interface VenteReelle {
 export interface NouvelleVentePayload {
   date: string
   mealsServed: number
+  studentEffectif?: number
   losses?: number
   stockout?: boolean
   notes?: string

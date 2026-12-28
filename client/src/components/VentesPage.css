@@ -1,82 +1,210 @@
-.ventes-conteneur {
+.ventes-bandeau,
+.ventes-notice {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
 }
 
-.ventes-entete {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
+.ventes-notice {
+  background: var(--green-soft);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: var(--green);
 }
 
 .ventes-grille {
   display: grid;
-  grid-template-columns: minmax(300px, 400px) 1fr;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
 }
 
-.ventes-formulaire {
-  margin-top: 18px;
+.ventes-grille > .carte {
+  min-width: 0;
+  width: 100%;
+}
+
+.ventes-import-carte {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 20px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg-input);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dropzone:hover,
+.dropzone-actif {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dropzone-icone {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  display: grid;
+  place-items: center;
+}
+
+.dropzone strong {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.dropzone-aide {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.colonnes-resume {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.colonnes-titre {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.colonnes-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Bloc résultat d'analyse */
+.analyse-bloc {
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.analyse-ok {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.analyse-refus {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+}
+
+.analyse-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.analyse-ok .analyse-entete strong {
+  color: var(--green);
+}
+
+.analyse-refus .analyse-entete strong {
+  color: var(--red);
+}
+
+.analyse-erreurs,
+.analyse-lignes-err ul,
+.analyse-avertissements {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.analyse-erreurs,
+.analyse-lignes-err {
+  color: var(--red);
+}
+
+.analyse-lignes-err p {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.analyse-avertissements {
+  color: var(--amber);
+}
+
+.analyse-preview {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.analyse-suite {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.analyse-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Formulaire manuel */
+.ventes-formulaire {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ventes-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .ventes-checkbox {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
-  color: var(--texte-secondaire);
+  font-size: 13.5px;
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
-.ventes-histo-entete {
-  margin-bottom: 16px;
+.ventes-checkbox input {
+  accent-color: var(--accent);
 }
 
-.ventes-histo-resume {
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--texte-discret);
-}
-
-.ventes-table-wrap {
-  overflow-x: auto;
-}
-
-.ventes-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-.ventes-table th,
-.ventes-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--separateur);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.ventes-table th {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--texte-discret);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.ventes-erreur {
-  background: var(--alerte-fond);
-  color: var(--alerte);
-}
-
-@media (max-width: 960px) {
+@media (max-width: 1020px) {
   .ventes-grille {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .ventes-2col {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

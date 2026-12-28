@@ -1,0 +1,131 @@
+.modele-deux-colonnes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.modele-liste {
+  margin: 16px 0 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.modele-liste div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--divider);
+  font-size: 13.5px;
+}
+
+.modele-liste div:last-child {
+  border-bottom: 0;
+}
+
+.modele-liste dt {
+  color: var(--text-muted);
+}
+
+.modele-liste dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.modele-erreur {
+  color: var(--red);
+}
+
+.modele-aide {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.modele-vide {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.modele-facteurs {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modele-facteurs li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+}
+
+.modele-facteurs strong {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.modele-facteurs span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.modele-table-wrap {
+  margin-top: 14px;
+  overflow-x: auto;
+}
+
+.modele-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.modele-table th,
+.modele-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.modele-table th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom-color: var(--border);
+}
+
+.modele-table td {
+  color: var(--text-secondary);
+}
+
+.modele-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.ecart-plus {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.ecart-moins {
+  color: var(--green);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .modele-deux-colonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

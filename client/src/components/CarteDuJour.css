@@ -12,7 +12,7 @@
 .carte-du-jour-titre {
   font-size: 14px;
   font-weight: 500;
-  color: #cde7e4;
+  color: #d4d4d8;
 }
 
 .carte-du-jour-chiffre {
@@ -24,13 +24,13 @@
 
 .carte-du-jour-fourchette {
   font-size: 15px;
-  color: #e6f3f1;
+  color: #f4f4f5;
 }
 
 .carte-du-jour-methode {
   margin-top: 4px;
   font-size: 13px;
-  color: #cde7e4;
+  color: #d4d4d8;
 }
 
 .carte-du-jour-chargement {

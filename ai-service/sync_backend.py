@@ -126,9 +126,18 @@ def _resolve_sales_path(args, base: str, hdrs: dict[str, str]) -> str:
         resp.raise_for_status()
         rows = resp.json()
         if isinstance(rows, list) and len(rows) >= 10:
+            df_sales = pd.DataFrame(rows)
+            if "effectif_etudiants" not in df_sales.columns or df_sales["effectif_etudiants"].isna().any():
+                daily_tt = aggregate_clean_daily(args.clean)[["Date", "Effectif_PRONOTE"]]
+                eff_map = dict(zip(daily_tt["Date"], daily_tt["Effectif_PRONOTE"]))
+                if "effectif_etudiants" not in df_sales.columns:
+                    df_sales["effectif_etudiants"] = None
+                df_sales["effectif_etudiants"] = df_sales["effectif_etudiants"].fillna(
+                    df_sales["date"].map(eff_map)
+                )
             live_sales_path = os.path.join(DATA_DIR, "live_sales_export.csv")
-            pd.DataFrame(rows).to_csv(live_sales_path, index=False, encoding="utf-8-sig")
-            print(f"Ventes réelles chargées depuis la BDD ({len(rows)} jours) -> {live_sales_path}")
+            df_sales.to_csv(live_sales_path, index=False, encoding="utf-8-sig")
+            print(f"Ventes réelles chargées depuis la BDD ({len(df_sales)} jours) -> {live_sales_path}")
             return live_sales_path
     except Exception as exc:
         print(f"Repli sur le fichier local des ventes ({exc})")

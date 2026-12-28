@@ -1,0 +1,240 @@
+.accueil-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.accueil-grille-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.accueil-grille-bas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* Donut card (Asil Traffic sources style) */
+.donut-carte {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.donut-corps {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.donut-svg-wrap {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  flex-shrink: 0;
+}
+
+.donut-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.donut-centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut-centre strong {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-centre span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.donut-legende {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.donut-legende li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.donut-legende-nom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.donut-legende-nom i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.donut-legende strong {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Card header with action */
+.carte-entete-ligne {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.lien-discret {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-bright);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lien-discret:hover {
+  text-decoration: underline;
+}
+
+.icone-discret {
+  color: var(--text-muted);
+}
+
+/* Clean Asil data table */
+.asil-table-wrap {
+  overflow-x: auto;
+}
+
+.asil-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.asil-table th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.asil-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.asil-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.asil-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.asil-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.asil-table .td-fort {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Funnel / Progress bars (Asil Conversion funnel style) */
+.funnel-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.funnel-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.funnel-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.funnel-nom {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.funnel-val {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.funnel-piste {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  overflow: hidden;
+}
+
+.funnel-rempli {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b5cf6 0%, #a78bfa 100%);
+  transition: width 0.4s ease;
+}
+
+@media (max-width: 1120px) {
+  .accueil-grille-charts,
+  .accueil-grille-bas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

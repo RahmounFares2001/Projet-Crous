@@ -242,6 +242,37 @@ export interface SyncStatusInfo {
   lastError: string | null
 }
 
+export interface PredictionRunSummary extends PredictionRunInfo {
+  notes: string | null
+  createdAt: string
+  _count?: { predictions: number }
+}
+
+export async function chargerRuns(): Promise<PredictionRunSummary[]> {
+  if (MODE_MOCK) return []
+  return fetchJson<PredictionRunSummary[]>('/api/predictions/runs')
+}
+
+export interface ComparaisonItem {
+  date: string
+  dayOfWeek: string
+  predictedMeals: number
+  actualMeals: number
+  error: number
+  absError: number
+}
+
+export interface Comparaison {
+  count: number
+  mae: number | null
+  items: ComparaisonItem[]
+}
+
+export async function chargerComparaison(): Promise<Comparaison> {
+  if (MODE_MOCK) return { count: 0, mae: null, items: [] }
+  return fetchJson<Comparaison>('/api/predictions/compare')
+}
+
 export async function chargerStatutSync(): Promise<SyncStatusInfo> {
   if (MODE_MOCK) {
     return {

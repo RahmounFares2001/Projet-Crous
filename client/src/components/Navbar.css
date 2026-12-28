@@ -1,111 +1,375 @@
-.navbar {
+/* ===== Asil-style Dark Sidebar ===== */
+.sidebar {
   position: sticky;
   top: 0;
-  z-index: 30;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--bordure);
-}
-
-.navbar-interieur {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 14px 28px;
+  height: 100vh;
+  width: 252px;
+  flex-shrink: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  color: var(--text-secondary);
+  z-index: 30;
+  transition: width 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.navbar-marque {
-  display: inline-flex;
+.sidebar-entete {
+  height: 60px;
+  padding: 0 16px;
+  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  color: var(--texte);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
-.navbar-logo {
+.sidebar-marque {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  width: 100%;
+}
+
+.sidebar-logo {
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
   border-radius: 10px;
-  background: var(--principale);
-  color: #ffffff;
+  background: linear-gradient(135deg, #a78bfa 0%, #c084fc 45%, #fbbf24 100%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
 }
 
-.navbar-titre {
+.sidebar-marque-texte {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sidebar-marque-texte strong {
   font-size: 16px;
   font-weight: 700;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
 }
 
-.navbar-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  background: var(--fond);
-  border: 1px solid var(--bordure);
-  border-radius: 12px;
+.sidebar-marque-court {
+  display: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
 }
 
-.nav-bouton {
-  display: inline-flex;
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar-groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-section-btn {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 0 16px;
-  border-radius: 9px;
+  justify-content: space-between;
+  padding: 6px 10px;
   border: 0;
   background: transparent;
-  color: var(--texte-secondaire);
-  font-size: 14px;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 600;
-  white-space: nowrap;
+  letter-spacing: 0.08em;
   cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.sidebar-section-btn:hover {
+  color: var(--text-secondary);
+}
+
+.sidebar-section-chevron {
+  display: inline-flex;
+  transform: rotate(-90deg);
+  transition: transform 0.2s ease;
+}
+
+.sidebar-section-chevron.ouvert {
+  transform: rotate(0deg);
+}
+
+.sidebar-groupe-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-lien {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.nav-bouton:hover {
-  color: var(--texte);
+.sidebar-lien:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
 }
 
-.nav-bouton-actif {
-  background: #ffffff;
-  color: var(--principale);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-}
-
-.nav-compteur {
-  font-size: 12px;
+/* Iconic Asil active item: soft purple gradient pill + left 3px purple bar */
+.sidebar-lien-actif,
+.sidebar-lien-actif:hover {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.2) 0%, rgba(139, 92, 246, 0.05) 100%);
+  color: var(--accent-bright);
   font-weight: 600;
+}
+
+.sidebar-lien-actif::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.sidebar-icone {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.sidebar-libelle {
+  flex: 1;
+}
+
+.libelle-court {
+  display: none;
+}
+
+.sidebar-compteur {
+  min-width: 22px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--principale-fond);
-  color: var(--principale);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 700px) {
-  .navbar-interieur {
-    padding: 12px 16px;
-    gap: 12px;
-  }
+.sidebar-lien-actif .sidebar-compteur {
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+}
 
-  .navbar-nav {
-    order: 3;
+/* Bottom promo/CTA card matching Asil's Upgrade card */
+.sidebar-bas {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-promo {
+  padding: 14px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(139, 92, 246, 0.14) 0%, #151522 55%);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-promo-entete {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sidebar-promo-icone {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sidebar-promo-entete strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sidebar-promo-texte {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.sidebar-promo-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sidebar-promo-btn:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+}
+
+/* ===== Collapsed Sidebar (desktop) ===== */
+.sidebar-reduite {
+  width: 72px;
+}
+
+.sidebar-reduite .sidebar-entete {
+  justify-content: center;
+  padding: 0;
+}
+
+.sidebar-reduite .sidebar-marque {
+  justify-content: center;
+}
+
+.sidebar-reduite .sidebar-marque-texte,
+.sidebar-reduite .sidebar-libelle,
+.sidebar-reduite .sidebar-compteur,
+.sidebar-reduite .sidebar-section-btn,
+.sidebar-reduite .sidebar-bas {
+  display: none;
+}
+
+.sidebar-reduite .sidebar-marque-court {
+  display: inline;
+}
+
+.sidebar-reduite .sidebar-nav {
+  padding: 16px 10px;
+  gap: 8px;
+}
+
+.sidebar-reduite .sidebar-lien {
+  justify-content: center;
+  padding: 0;
+}
+
+/* ===== Mobile / Tablet Bottom Tab Bar ===== */
+@media (max-width: 960px) {
+  .sidebar,
+  .sidebar-reduite {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: auto;
     width: 100%;
+    flex-direction: row;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+    background: rgba(17, 17, 26, 0.96);
+    backdrop-filter: blur(14px);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
   }
 
-  .nav-bouton {
+  .sidebar-entete,
+  .sidebar-section-btn,
+  .sidebar-compteur,
+  .sidebar-bas {
+    display: none;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 0;
+    gap: 2px;
+    overflow: visible;
+  }
+
+  .sidebar-groupe {
+    display: contents;
+  }
+
+  .sidebar-groupe-items {
+    display: contents;
+  }
+
+  .sidebar-lien,
+  .sidebar-reduite .sidebar-lien {
     flex: 1;
+    flex-direction: column;
     justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 50px;
+    padding: 4px 2px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .sidebar-lien-actif::before {
+    left: 20%;
+    right: 20%;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+    border-radius: 0 0 4px 4px;
+  }
+
+  .sidebar-reduite .sidebar-libelle,
+  .sidebar-libelle {
+    display: block;
+    flex: none;
+  }
+
+  .libelle-long {
+    display: none;
+  }
+
+  .libelle-court {
+    display: inline;
   }
 }
